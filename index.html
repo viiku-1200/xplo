@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XploreDuniya • Prototype v1</title>
+  <style>
+    :root{
+      --bg:#0f172a; /* slate-900 */
+      --card:#0b1223; /* deep card */
+      --muted:#94a3b8; /* slate-400 */
+      --text:#e2e8f0; /* slate-200 */
+      --brand:#22c55e; /* emerald-500 */
+      --brand-d:#16a34a; /* emerald-600 */
+      --accent:#38bdf8; /* sky-400 */
+      --warn:#f97316; /* orange-500 */
+      --danger:#ef4444; /* red-500 */
+      --ok:#10b981; /* green-500 */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg, #0b1020, var(--bg)); color:var(--text);
+      display:flex; flex-direction:column;
+      padding-bottom: 70px; /* Space for new footer nav */
+    }
+    .container{max-width:1200px; margin:0 auto; padding:24px; width:100%; flex:1}
+
+    /* Header */
+    header{position:sticky; top:0; z-index:40; backdrop-filter: blur(8px); background:rgba(11,16,32,0.65); border-bottom:1px solid rgba(148,163,184,0.2)}
+    .nav{max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:12px 24px}
+    .brand{display:flex; gap:12px; align-items:center; cursor:pointer;}
+    .logo{width:36px; height:36px; border-radius:10px; background: conic-gradient(from 180deg at 50% 50%, var(--brand), var(--accent), #a78bfa, var(--brand)); box-shadow:0 0 30px rgba(56,189,248,.4)}
+    .brand h1{margin:0; font-size:20px; letter-spacing:.3px}
+    .actions{display:flex; align-items:center; gap:8px}
+    .chip{font-size:12px; padding:6px 10px; border:1px solid rgba(148,163,184,.2); border-radius:999px; color:var(--muted)}
+
+    h2{margin:18px 0 12px; font-size:24px}
+
+    /* Buttons */
+    .button{appearance:none; border:none; border-radius:10px; padding:10px 14px; cursor:pointer; color:white; font-weight:600; transition:transform .06s ease, opacity .2s ease; box-shadow:0 6px 18px rgba(34,197,94,.18)}
+    .button:hover{opacity:.95}
+    .button:active{transform:translateY(1px)}
+     .btn-icon-text {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 6px 10px;
+        line-height: 1;
+        font-size: 11px;
+        box-shadow: none;
+        background: transparent;
+    }
+    .btn-icon-text svg {
+        width: 24px;
+        height: 24px;
+    }
+    .btn-primary{background:linear-gradient(180deg,var(--brand),var(--brand-d))}
+    .btn-secondary{background:#334155}
+    .btn-like{background:#ef4444}
+    .btn-disabled{background:#475569; cursor:not-allowed; box-shadow:none}
+    .btn-teal{background:#14b8a6}
+    .btn-purple{background:#7c3aed}
+    .btn-orange{background:#f97316}
+
+    /* Forms & Cards */
+    .panel{background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03)); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:18px; box-shadow:0 10px 30px rgba(2,6,23,.35); margin-bottom:18px}
+    .hidden{display:none}
+    input, textarea, select{width:100%; background:#0b1223; color:var(--text); border:1px solid rgba(148,163,184,.25); border-radius:12px; padding:10px 12px; outline:none}
+    input::placeholder, textarea::placeholder{color:#94a3b8}
+
+    .grid{display:grid; gap:18px}
+    .grid-3{grid-template-columns:repeat(3, minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4, minmax(0,1fr))}
+
+    @media (max-width:1100px){.grid-4{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:900px){.grid-3,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:600px){.grid-3,.grid-4{grid-template-columns:1fr}}
+
+    .post-list{display:grid; grid-template-columns:1fr; gap:18px}
+    .post-card, .photo-card, .campaign-card, .expert-card, .winner-card, .cofounder-card{background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03)); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(2,6,23,.35)}
+    .post-card h3, .photo-card h3, .campaign-card h3, .expert-card h3, .winner-card h3, .cofounder-card h3{margin:0 0 10px}
+    .post-meta{font-size:12px; color:var(--muted)}
+    .post-card video { width: 100%; border-radius: 12px; margin-top: 12px; }
+
+    /* Poll & Market Research */
+    .poll{margin-top:10px; border:1px dashed rgba(148,163,184,.3); border-radius:12px; padding:12px}
+    .poll-row{display:flex; gap:10px; align-items:center; justify-content:space-between; margin:8px 0}
+    .bar{height:8px; background:linear-gradient(90deg,var(--accent),#a78bfa); border-radius:999px}
+
+    /* Carousels */
+    .carousel{position:relative}
+    .carousel-track{display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth; padding:6px}
+    .carousel-track::-webkit-scrollbar{height:6px}
+    .carousel-track::-webkit-scrollbar-thumb{background:rgba(148,163,184,.3); border-radius:999px}
+    .carousel-item{flex:0 0 300px; scroll-snap-align:start}
+    .carousel-nav{position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; pointer-events:none}
+    .carousel-btn{pointer-events:auto; background:rgba(2,6,23,.6); border:1px solid rgba(148,163,184,.25); color:var(--text); padding:8px 10px; border-radius:999px; cursor:pointer}
+
+    /* Footer */
+    footer{border-top:1px solid rgba(148,163,184,.2); background:#0b1020; color:var(--muted); margin-top:24px}
+    .footer-wrap{max-width:1200px; margin:0 auto; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; padding:28px 20px;}
+    .footer-nav{position:fixed; bottom:0; left:0; right:0; z-index:50; background:rgba(11,16,32,0.8); backdrop-filter:blur(8px); border-top:1px solid rgba(148,163,184,.2); display:flex; justify-content:space-around; padding:8px 0}
+    .footer-btn{display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); text-decoration:none; font-size:12px; padding:4px 12px; border-radius:8px; transition: background .2s ease, color .2s ease; cursor:pointer; background:none; border:none; flex:1}
+    .footer-btn:hover{background:rgba(148,163,184,.1)}
+    .footer-btn.active{color:var(--brand)}
+    .footer-btn svg{width:24px; height:24px; stroke-width:1.5; pointer-events:none}
+
+    /* Chat */
+    .chat-layout{display:grid; grid-template-columns:300px 1fr; gap:18px; border:1px solid rgba(148,163,184,.18); border-radius:16px; height:calc(100vh - 200px); background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03))}
+    #chat-list{overflow-y:auto; border-right:1px solid rgba(148,163,184,.18); padding:8px}
+    .chat-list-item{padding:12px; border-radius:10px; cursor:pointer; margin-bottom:8px}
+    .chat-list-item:hover{background:rgba(148,163,184,.1)}
+    .chat-list-item.active{background:rgba(34,197,94,.2)}
+    .chat-list-item h4{margin:0 0 4px}
+    .chat-list-item p{margin:0; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    #message-view{display:flex; flex-direction:column; position:relative}
+    #message-list, #community-chat-messages{flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px}
+    .message-bubble{max-width:70%; padding:10px 14px; border-radius:18px; line-height:1.4}
+    .message-bubble.sent{background:var(--brand); color:white; border-bottom-right-radius:4px; align-self:flex-end}
+    .message-bubble.received{background:#334155; border-bottom-left-radius:4px; align-self:flex-start}
+    .message-meta{font-size:10px; color:var(--muted); margin-top:4px}
+    .message-input-area{border-top:1px solid rgba(148,163,184,.18); padding:12px; display:flex; gap:10px}
+    #chat-placeholder{display:flex; align-items:center; justify-content:center; height:100%; color:var(--muted)}
+
+    /* Bazar & Cart */
+    .product-card{background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03)); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(2,6,23,.35); text-align:center}
+    .product-card img{width:100%; height:180px; object-fit:cover; border-radius:12px; margin-bottom:12px}
+    .product-card h3{margin:0 0 8px; font-size:18px}
+    .product-card p{margin:0 0 12px; font-weight:600; color:var(--brand)}
+    #cart-btn{position:relative; background:none; border:none; color:var(--text); cursor:pointer}
+    #cart-count{position:absolute; top:-5px; right:-8px; background:var(--danger); color:white; font-size:10px; width:18px; height:18px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:bold}
+    .modal-overlay{position:fixed; inset:0; background:rgba(2,6,23,.7); backdrop-filter:blur(4px); z-index:100}
+    .modal-content{position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--bg); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:24px; width:90%; max-width:500px; z-index:101; display:flex; flex-direction:column; max-height:80vh;}
+    .cart-item{display:flex; align-items:center; gap:16px; margin-bottom:16px; border-bottom:1px solid rgba(148,163,184,.1); padding-bottom:16px}
+    .cart-item img{width:60px; height:60px; border-radius:8px; object-fit:cover}
+    .cart-item-details{flex:1}
+    .cart-item-details h4{margin:0 0 4px}
+    #cart-total{text-align:right; font-size:18px; font-weight:bold; margin:16px 0}
+
+    /* Watch */
+    #watch-container{max-width:500px; margin:0 auto; width:100%; flex:1}
+    #video-feed{display:flex; flex-direction:column; gap:32px; padding: 24px 0}
+    .video-card{background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03)); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(2,6,23,.35);}
+    .video-card video{width:100%; border-radius:12px; background:black}
+    .video-info{padding:8px 0}
+    .video-info h3{margin:0 0 4px; font-size:16px}
+    .video-info p{margin:0; font-size:14px; color:var(--muted)}
+    .video-actions{display:flex; gap:16px; margin-top:12px}
+    .video-actions button{background:none; border:none; color:var(--text); display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px}
+    .video-actions button svg{width:22px; height:22px}
+    
+    /* Comment & Create Modals */
+    #comment-modal-content{overflow-y:auto}
+    .comment{border-bottom:1px solid rgba(148,163,184,.1); padding:12px 0}
+    .comment p{margin:0}
+    .comment .post-meta{margin-top:4px}
+    #comment-input-area{margin-top:16px; display:flex; gap:10px}
+    .create-option{width:100%; padding:16px; margin-bottom:12px; font-size: 16px; text-align: left;}
+
+
+    /* Community */
+    .community-card{cursor:pointer; transition: transform .2s ease; background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03)); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(2,6,23,.35)}
+    .community-card:hover{transform: translateY(-4px)}
+    .tabs{display:flex; gap:8px; border-bottom:1px solid rgba(148,163,184,.2); margin-bottom:16px}
+    .tab{padding:8px 16px; border-radius:8px 8px 0 0; cursor:pointer}
+    .tab.active{background:rgba(148,163,184,.1); color:var(--brand)}
+    #community-chat{height:calc(100vh - 400px); display:flex; flex-direction:column}
+    .community-post-form{margin-bottom:24px}
+    
+    /* Trends */
+    .trend-card{ background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.03)); border:1px solid rgba(148,163,184,.18); border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(2,6,23,.35); margin-bottom:16px; }
+    .trend-card .trend-rank { font-size: 24px; font-weight: bold; color: var(--accent); margin-right: 16px; }
+    .trend-card .trend-info { flex: 1; }
+    
+    /* Public Figure Card */
+    .public-figure-card {
+        text-align: center;
+    }
+    .public-figure-card img {
+        width: 120px;
+        height: 120px;
+        border-radius: 999px;
+        object-fit: cover;
+        margin-bottom: 12px;
+        border: 3px solid var(--brand);
+    }
+
+    /* Utility */
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .space{height:8px}
+    .right{margin-left:auto}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand" onclick="showView('main')">
+        <div class="logo" aria-hidden="true"></div>
+        <h1>XploreDuniya</h1>
+      </div>
+      <div class="actions">
+        <button class="button btn-primary btn-icon-text" onclick="toggleCreateModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Create</span>
+        </button>
+        <button class="button btn-secondary btn-icon-text" onclick="showView('public')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Public</span>
+        </button>
+        <button id="cart-btn" onclick="toggleCartModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            <span id="cart-count">0</span>
+        </button>
+        <button class="button btn-secondary" id="toggle-theme">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Forms -->
+    <section id="post-form" class="panel hidden">
+      <h2>Share an Idea</h2>
+      <input type="text" id="post-title" placeholder="Idea Title" />
+      <div class="space"></div>
+      <textarea id="post-description" placeholder="Idea Description"></textarea>
+      <div class="space"></div>
+       <input type="text" id="post-video-url" placeholder="Idea Video URL (Optional)" />
+      <div class="space"></div>
+      <select id="post-category">
+        <option value="">Select Category</option>
+        <option>Sustainability</option>
+        <option>EdTech</option>
+        <option>HealthTech</option>
+        <option>TravelTech</option>
+        <option>FinTech</option>
+      </select>
+      <label class="row"><input type="checkbox" id="add-poll" onchange="togglePoll()" /> Add Poll (Yes/No/Both)</label>
+      <div id="poll-question" class="hidden"><input id="poll-question-text" placeholder="Poll Question (e.g., Is this idea feasible?)" /></div>
+       <label class="row"><input type="checkbox" id="add-market-research" onchange="toggleMarketResearch()" /> Add Market Research Form</label>
+      <div id="market-research-form" class="hidden panel" style="margin-top:12px; background:var(--card)">
+          <h4>Market Research Survey (Google Form)</h4>
+          <p class="post-meta">This will be attached to your idea post.</p>
+          <div class="space"></div>
+          <label>Question 1:</label>
+          <input id="mr-q1" value="Who is the primary target audience for this idea?" />
+          <div class="space"></div>
+          <label>Question 2:</label>
+          <input id="mr-q2" value="How much would you be willing to pay for a solution like this? (e.g., ₹100, ₹500, ₹1000+)" />
+            <div class="space"></div>
+          <label>Question 3:</label>
+          <input id="mr-q3" value="What is the most important feature you would look for?" />
+      </div>
+      <div class="row"><button class="button btn-primary" onclick="submitPost()">Submit Idea</button>
+      <button class="button btn-secondary" onclick="toggleForm('')">Cancel</button></div>
+    </section>
+
+    <!-- Feed Section -->
+    <section>
+      <div class="row">
+        <h2>Feed</h2>
+        <div class="right row">
+          <input id="search" placeholder="Search ideas & photos…" oninput="renderPosts()" />
+          <select id="sort" onchange="renderPosts()">
+            <option value="latest">Latest</option>
+            <option value="likes">Most Liked</option>
+            <option value="category">Category A→Z</option>
+          </select>
+        </div>
+      </div>
+      <div id="post-list" class="post-list"></div>
+    </section>
+
+    <!-- Crowdfunding Section -->
+    <section class="panel">
+      <h2>Crowdfunding Campaigns</h2>
+      <div class="carousel">
+        <div class="carousel-nav">
+          <button class="carousel-btn" onclick="scrollCarousel('campaign-track',-1)">◀</button>
+          <button class="carousel-btn" onclick="scrollCarousel('campaign-track',1)">▶</button>
+        </div>
+        <div id="campaign-track" class="carousel-track"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Book an Expert</h2>
+      <div class="carousel">
+        <div class="carousel-nav">
+          <button class="carousel-btn" onclick="scrollCarousel('expert-track',-1)">◀</button>
+          <button class="carousel-btn" onclick="scrollCarousel('expert-track',1)">▶</button>
+        </div>
+        <div id="expert-track" class="carousel-track"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Find a Co-Founder</h2>
+      <div class="carousel">
+        <div class="carousel-nav">
+          <button class="carousel-btn" onclick="scrollCarousel('cofounder-track',-1)">◀</button>
+          <button class="carousel-btn" onclick="scrollCarousel('cofounder-track',1)">▶</button>
+        </div>
+        <div id="cofounder-track" class="carousel-track"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Hall of Fame</h2>
+      <div id="winner-list" class="winner-list"></div>
+    </section>
+  </main>
+
+  <div id="chat-container" class="container hidden">
+      <div class="row">
+        <h2>Chats</h2>
+        <button class="button btn-secondary right" onclick="showView('main')">Back to Feed</button>
+      </div>
+      <div class="chat-layout">
+          <div id="chat-list"></div>
+          <div id="message-view">
+              <div id="chat-placeholder">
+                  <p>Select a conversation to start chatting.</p>
+              </div>
+              <div id="message-list" class="hidden"></div>
+              <div id="message-input-area" class="message-input-area hidden">
+                  <input id="chat-input" placeholder="Type a message..." />
+                  <button class="button btn-primary" onclick="sendMessage()">Send</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <div id="bazar-container" class="container hidden">
+      <div class="row">
+        <h2>Bazar</h2>
+        <button class="button btn-secondary right" onclick="showView('main')">Back to Feed</button>
+      </div>
+      <div id="product-grid" class="grid grid-4"></div>
+  </div>
+
+  <div id="watch-container" class="hidden">
+      <div class="row container">
+          <h2>Watch</h2>
+          <button class="button btn-secondary right" onclick="showView('main')">Back to Feed</button>
+      </div>
+      <div id="video-feed"></div>
+  </div>
+
+  <div id="community-container" class="container hidden">
+      <!-- Community List View -->
+      <div id="community-list-view">
+          <div class="row">
+              <h2>Communities</h2>
+              <button class="button btn-primary right" onclick="toggleCreateCommunityModal()">Create Community</button>
+          </div>
+          <p>Join groups to collaborate on ideas, share content, and chat with members.</p>
+          <div id="community-grid" class="grid grid-3"></div>
+      </div>
+      <!-- Community Detail View -->
+      <div id="community-detail-view" class="hidden">
+        <div class="row">
+            <h2 id="community-name-header"></h2>
+            <div class="right row">
+                <button id="community-join-btn" class="button btn-primary"></button>
+                <button class="button btn-secondary" onclick="showCommunityList()">Back to List</button>
+            </div>
+        </div>
+        <p id="community-description-header"></p>
+        <p id="community-members-header" class="post-meta"></p>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showCommunityTab('feed')">Feed</div>
+            <div class="tab" onclick="showCommunityTab('chat')">Chat</div>
+        </div>
+        
+        <div id="community-feed-tab">
+             <div class="panel community-post-form">
+                <h4>Post a Video to the Community</h4>
+                <input id="community-post-url" placeholder="Video URL"/>
+                <textarea id="community-post-caption" placeholder="Video Caption"></textarea>
+                <div class="space"></div>
+                <button class="button btn-primary" onclick="submitCommunityPost()">Post Video</button>
+             </div>
+             <div id="community-feed-content"></div>
+        </div>
+        <div id="community-chat-tab" class="hidden">
+            <div id="community-chat">
+                <div id="community-chat-messages"></div>
+                <div class="message-input-area">
+                    <input id="community-chat-input" placeholder="Type a message..." />
+                    <button class="button btn-primary" onclick="sendCommunityMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+      </div>
+  </div>
+  
+  <div id="trends-container" class="container hidden">
+       <div class="row">
+          <h2>Trends</h2>
+          <button class="button btn-secondary right" onclick="showView('main')">Back to Feed</button>
+      </div>
+      <p>Discover ideas and videos boosted by the community.</p>
+       <div class="tabs">
+            <div class="tab active" onclick="showTrendTab('ideas')">Ideas</div>
+            <div class="tab" onclick="showTrendTab('videos')">Videos</div>
+        </div>
+        <div id="trending-ideas-list"></div>
+        <div id="trending-videos-list" class="hidden"></div>
+  </div>
+
+  <div id="public-container" class="container hidden">
+       <div class="row">
+          <h2>Public Figures</h2>
+          <button class="button btn-secondary right" onclick="showView('main')">Back to Feed</button>
+      </div>
+      <p>Discover and follow respected influencers and leaders on XploreDuniya.</p>
+      <div id="public-figure-grid" class="grid grid-4"></div>
+  </div>
+
+  <div id="cart-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+          <div class="row">
+              <h2>Your Cart</h2>
+              <button class="button btn-secondary right" onclick="toggleCartModal()">Close</button>
+          </div>
+          <div id="cart-items" style="flex:1; overflow-y:auto;"></div>
+          <div id="cart-total"></div>
+          <div class="row">
+              <button class="button btn-primary right" onclick="checkout()">Checkout</button>
+          </div>
+      </div>
+  </div>
+
+  <div id="comment-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+          <div class="row">
+              <h2>Comments</h2>
+              <button class="button btn-secondary right" onclick="toggleCommentModal()">Close</button>
+          </div>
+          <div id="comment-modal-content"></div>
+          <div id="comment-input-area">
+              <input id="comment-input" placeholder="Add a comment..."/>
+              <button id="comment-submit-btn" class="button btn-primary">Post</button>
+          </div>
+      </div>
+  </div>
+
+  <div id="create-community-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+          <h2>Create New Community</h2>
+          <input id="new-community-name" placeholder="Community Name"/>
+          <div class="space"></div>
+          <textarea id="new-community-desc" placeholder="Community Description"></textarea>
+          <div class="space"></div>
+          <div class="row">
+              <button class="button btn-primary" onclick="createCommunity()">Create</button>
+              <button class="button btn-secondary" onclick="toggleCreateCommunityModal()">Cancel</button>
+          </div>
+      </div>
+  </div>
+
+  <div id="create-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+           <div class="row">
+              <h2>Create</h2>
+              <button class="button btn-secondary right" onclick="toggleCreateModal()">Close</button>
+          </div>
+          <button class="button btn-primary create-option" onclick="openCreateForm('idea')">💡 Post a new Idea</button>
+          <button class="button btn-teal create-option" onclick="openCreateForm('video')">🎬 Post a Video</button>
+          <button class="button btn-purple create-option" onclick="openCreateForm('community')">👥 Start a Community</button>
+      </div>
+  </div>
+  
+
+
+  <footer>
+    <div class="footer-wrap">
+      <div>
+        <strong>XploreDuniya</strong>
+        <p>Exploring ideas, people, and possibilities • since 2025</p>
+        <p class="post-meta">This is a prototype. Data is stored locally in your browser.</p>
+      </div>
+      <div>
+        <p>Contact: support@xploreduniya.app</p>
+        <p>Follow us: 📘 🐦 📸 🔗</p>
+      </div>
+    </div>
+    <div class="footer-nav">
+        <button class="footer-btn" onclick="showView('watch')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5a10 10 0 1 1 20 0 10 10 0 1 1-20 0Z"/><path d="M10 16.5v-9l6 4.5z"/></svg>
+            <span>Watch</span>
+        </button>
+        <button class="footer-btn" onclick="showView('bazar')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            <span>Bazar</span>
+        </button>
+        <button class="footer-btn" onclick="showView('community')">
+             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Community</span>
+        </button>
+        <button class="footer-btn" onclick="showView('trends')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2.5v3h3.17"/><path d="M21.5 2.5v3h-3.17"/><path d="M2.5 21.5v-3h3.17"/><path d="M21.5 21.5v-3h-3.17"/><path d="M2.5 12.5a10 10 0 1 1 20 0 10 10 0 1 1-20 0Z"/><path d="M9.09 9.91a3 3 0 1 1 5.83 1.84 3 3 0 0 1-5.83-1.84Z"/><path d="M12 12.5a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/><path d="m14.91 14.09 3.59 3.59"/></svg>
+            <span>Trends</span>
+        </button>
+        <button class="footer-btn" onclick="showView('chat')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Chat</span>
+        </button>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- State Management ----------
+    let currentChatId = null;
+    let currentVideoCommentId = null;
+    let currentCommunityId = null;
+
+    // ---------- Persistence Helpers (localStorage) ----------
+    const DB_KEY = 'xd_prototype_v1';
+    function saveDB(){
+      localStorage.setItem(DB_KEY, JSON.stringify({posts, campaigns, cofounders, winners, chats, cart, videos, communities}));
+    }
+    function loadDB(){
+      const raw = localStorage.getItem(DB_KEY);
+      if(!raw) return; try{
+        const data = JSON.parse(raw);
+        if(data.posts) posts = data.posts;
+        if(data.campaigns) campaigns = data.campaigns;
+        if(data.cofounders) cofounders = data.cofounders;
+        if(data.winners) winners = data.winners;
+        if(data.chats) chats = data.chats;
+        if(data.cart) cart = data.cart;
+        if(data.videos) videos = data.videos;
+        if(data.communities) communities = data.communities;
+      }catch(err){ console.warn('Failed to parse saved data', err); }
+    }
+
+    // ---------- Mock Data ----------
+    let posts = [
+      { id:1, type:'idea', title:'Eco‑Friendly Packaging', description:'Biodegradable packaging for food products to reduce waste.', videoUrl: null, category:'Sustainability', likes:120, trends: 50, createdAt: Date.now()-86400000*2, comments:[{id:1,text:'Great idea! Sustainable packaging is the future.',likes:10,user:'Alice Brown'},{id:2,text:'Needs cost analysis for mass production.',likes:5,user:'Bob Wilson'}], userBadge:'Innovator', poll:{question:'Is this idea sustainable?', yes:80, no:20, both:20}, marketResearch: { q1: 'Who is the primary target audience for this idea?', q2: 'How much would you be willing to pay for a solution like this? (e.g., ₹100, ₹500, ₹1000+)', q3: 'What is the most important feature you would look for?' } },
+      { id:2, type:'idea', title:'AI Study Buddy', description:'AI‑powered app for personalized learning.', videoUrl: 'https://cdn.pixabay.com/video/2023/10/10/182161-874943714.mp4', category:'EdTech', likes:85, trends: 25, createdAt: Date.now()-86400000, comments:[{id:3,text:'Love this! Perfect for students.',likes:8,user:'Emma Davis'},{id:4,text:'Scalability concerns for smaller markets?',likes:3,user:'Tom Clark'}], userBadge:'Visionary', poll:null, marketResearch: null },
+      { id:3, type:'photo', url:'https://images.unsplash.com/photo-1506869640319-fe1a24fd76f7', caption:'Keep pushing forward with your dreams!', likes:50, createdAt: Date.now()-3600000*6, comments:[{id:5,text:'So inspiring! Motivates me to keep going.',likes:15,user:'Sarah Lee'},{id:6,text:'Love this vibe!',likes:7,user:'Mike Johnson'}], userBadge:'Motivator' }
+    ];
+
+    let experts = [
+      { id:1, name:'Dr. Jane Smith', expertise:'Doctor', bio:'Expert in healthcare innovation with 15 years of experience in medical startups.', rate:'₹4,200 / 30min', available:true },
+      { id:2, name:'John Doe', expertise:'AI Agent', bio:'ML/NLP specialist building practical AI assistants for SMBs.', rate:'₹5,000 / 30min', available:false },
+      { id:3, name:'Mike Johnson', expertise:'Automotive', bio:'EV systems engineer; battery management & drivetrain.', rate:'₹3,800 / 30min', available:true },
+      { id:4, name:'Sarah Lee', expertise:'Trader', bio:'Equities & options strategies for retail portfolios.', rate:'₹4,600 / 30min', available:true }
+    ];
+
+    let cofounders = [
+      { id:1, name:'Priya Sharma', experience:'UI/UX Designer • 5 yrs fintech', interests:'Fintech, EdTech, Sustainability' },
+      { id:2, name:'Rahul Gupta', experience:'Full‑Stack Dev • 3 yrs AI', interests:'AI, HealthTech, Blockchain' },
+      { id:3, name:'Anita Patel', experience:'Marketing • 7 yrs e‑commerce', interests:'E‑commerce, Sustainability, Social Impact' }
+    ];
+    
+    let chats = [
+        {id: 1, participant: 'Priya Sharma', messages: [{sender: 'Priya Sharma', text: 'Hey! I saw your idea about Eco-Packaging. Great stuff!', timestamp: Date.now() - 3600000}]},
+        {id: 2, participant: 'Rahul Gupta', messages: [{sender: 'Rahul Gupta', text: 'Interested in collaborating on an AI project?', timestamp: Date.now() - 86400000}]},
+        {id: 3, participant: 'Anita Patel', messages: [{sender: 'me', text: 'Hi Anita, I have a marketing question for you.', timestamp: Date.now() - 86400000 * 2}]}
+    ];
+
+    let campaigns = [
+      { id:1, title:'Eco‑Friendly Packaging', goal: 800000, raised: 360000, backers: 75, ideaId:1 },
+      { id:2, title:'AI Study Buddy', goal: 1200000, raised: 265000, backers: 50, ideaId:2 }
+    ];
+
+    let winners = [
+      { id:1, name:'Alice Brown', achievement:'Top Innovator', details:"Idea 'Eco‑Friendly Packaging' received 120 likes" },
+      { id:2, name:'Bob Wilson', achievement:'Crowdfunding Star', details:"Campaign 'Eco‑Friendly Packaging' raised ₹3.6L" },
+      { id:3, name:'Emma Davis', achievement:'Motivational Leader', details:'Photo post received 50 likes' },
+      { id:4, name:'Sarah Lee', achievement:'Best Commentator', details:"Received ₹10,000 for insightful comment on 'Eco‑Friendly Packaging'" }
+    ];
+    
+    const products = [
+        {id: 101, name: 'XploreDuniya Mug', price: 499, image: 'https://images.unsplash.com/photo-1514432324627-a079b9a87b20'},
+        {id: 102, name: 'Innovator T-Shirt', price: 999, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab'},
+        {id: 103, name: '"The Idea" Notebook', price: 249, image: 'https://images.unsplash.com/photo-1516423351253-9a3b2b712536'},
+        {id: 104, name: 'Pro Laptop for Devs', price: 125000, image: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853'}
+    ];
+    
+    let videos = [
+        { id: 201, user: 'Startup Stories', caption: 'From garage to global: A 2-minute journey of a successful startup.', url: 'https://cdn.pixabay.com/video/2020/09/13/50534-459530182.mp4', likes: 1250, shares: 312, comments: [{user: 'User1', text: 'So inspiring!'}, {user: 'User2', text: 'This is what it\'s all about.'}] },
+        { id: 202, user: 'Tech Explained', caption: 'Quick look at how blockchain is changing the world.', url: 'https://cdn.pixabay.com/video/2023/11/24/189069-887342911.mp4', likes: 890, shares: 150, comments: [] },
+        { id: 203, user: 'Motivation Hub', caption: 'Your daily reminder: Every expert was once a beginner.', url: 'https://cdn.pixabay.com/video/2024/02/12/198774-912015949.mp4', likes: 2300, shares: 540, comments: [{user:'User3', text:'Love this!'}] },
+    ];
+    
+    let communities = [
+        { id: 301, name: 'Green Tech India', description: 'A group for innovators passionate about sustainability and eco-friendly technology.', members: 128, isJoined: true, posts: [{ id: 1, url: 'https://cdn.pixabay.com/video/2024/04/10/206587-929944062.mp4', caption: 'Our new solar panel prototype!'}], messages: [{user: 'Priya', text: 'Welcome everyone!'}, {user: 'Rahul', text: 'Glad to be here.'}] },
+        { id: 302, name: 'EdTech Creators', description: 'Collaborate on the future of education technology. Share your apps, ideas, and get feedback.', members: 85, isJoined: false, posts: [], messages: [] },
+        { id: 303, name: 'Indian FinTech Hub', description: 'The one-stop community for everything related to finance and technology in India.', members: 240, isJoined: false, posts: [], messages: [] },
+    ];
+    
+    let publicFigures = [
+        { id: 401, name: 'Sachin Tendulkar', title: 'Cricketing Legend', followers: '5.2M', img: 'https://images.unsplash.com/photo-1593538465345-394c8e578334' },
+        { id: 402, name: 'Shah Rukh Khan', title: 'Actor & Producer', followers: '8.1M', img: 'https://images.unsplash.com/photo-1608234393439-b2a64757c327' },
+        { id: 403, name: 'Ratan Tata', title: 'Industrialist & Philanthropist', followers: '12.5M', img: 'https://images.unsplash.com/photo-1557862921-37829c790f19' },
+        { id: 404, name: 'A. P. J. Abdul Kalam', title: 'Scientist & Former President', followers: '15M+', img: 'https://images.unsplash.com/photo-1581093458791-9a7ca332c528' }
+    ];
+
+    let cart = [];
+
+    // ---------- UI Helpers ----------
+    function showView(viewName) {
+        document.querySelector('main.container').classList.add('hidden');
+        document.getElementById('chat-container').classList.add('hidden');
+        document.getElementById('bazar-container').classList.add('hidden');
+        document.getElementById('watch-container').classList.add('hidden');
+        document.getElementById('community-container').classList.add('hidden');
+        document.getElementById('trends-container').classList.add('hidden');
+        document.getElementById('public-container').classList.add('hidden');
+
+        document.querySelectorAll('.footer-btn').forEach(b => b.classList.remove('active'));
+        const activeBtn = Array.from(document.querySelectorAll('.footer-btn')).find(b => b.textContent.trim().toLowerCase().includes(viewName));
+        if(activeBtn) activeBtn.classList.add('active');
+
+
+        if (viewName === 'main') {
+            document.querySelector('main.container').classList.remove('hidden');
+            document.querySelector('.footer-btn').classList.remove('active'); // No active button for main
+        } else if (viewName === 'chat') {
+            document.getElementById('chat-container').classList.remove('hidden');
+            renderChatList();
+        } else if (viewName === 'bazar') {
+            document.getElementById('bazar-container').classList.remove('hidden');
+            renderBazar();
+        } else if (viewName === 'watch') {
+            document.getElementById('watch-container').classList.remove('hidden');
+            renderWatchFeed();
+        } else if (viewName === 'community') {
+            document.getElementById('community-container').classList.remove('hidden');
+            showCommunityList();
+        } else if (viewName === 'trends') {
+            document.getElementById('trends-container').classList.remove('hidden');
+            renderTrendingIdeas();
+            renderTrendingVideos();
+            showTrendTab('ideas');
+        } else if (viewName === 'public') {
+            document.getElementById('public-container').classList.remove('hidden');
+            renderPublicFigures();
+        }
+    }
+
+    function toggleForm(id){
+      document.querySelectorAll('section.panel').forEach(p => p.classList.add('hidden'));
+      if(!id) return; document.getElementById(id).classList.toggle('hidden');
+    }
+    function togglePoll(){
+      const on = document.getElementById('add-poll').checked;
+      document.getElementById('poll-question').classList.toggle('hidden', !on);
+    }
+    function toggleMarketResearch(){
+      const on = document.getElementById('add-market-research').checked;
+      document.getElementById('market-research-form').classList.toggle('hidden', !on);
+    }
+    function likePost(id){ posts = posts.map(p=> p.id===id? {...p, likes:p.likes+1 }:p); saveDB(); renderPosts(); }
+    function likeComment(postId, commentId){ posts = posts.map(p=> p.id===postId? {...p, comments:p.comments.map(c=> c.id===commentId? {...c, likes:c.likes+1}:c)}:p); saveDB(); renderPosts(); }
+    function votePoll(id, option){ posts = posts.map(p=> (p.id===id && p.poll)? {...p, poll:{...p.poll, [option]: p.poll[option]+1}} : p); saveDB(); renderPosts(); }
+    function percentages(poll){ if(!poll) return null; const t=poll.yes+poll.no+poll.both; if(!t) return {yes:0,no:0,both:0}; return { yes: (poll.yes/t*100).toFixed(1), no: (poll.no/t*100).toFixed(1), both: (poll.both/t*100).toFixed(1)} }
+
+    // ---------- Submissions ----------
+    function submitPost(){
+      const title = document.getElementById('post-title').value.trim();
+      const description = document.getElementById('post-description').value.trim();
+      const videoUrl = document.getElementById('post-video-url').value.trim();
+      const category = document.getElementById('post-category').value;
+      const addPoll = document.getElementById('add-poll').checked;
+      const pollQ = document.getElementById('poll-question-text').value.trim();
+      const addMarketResearch = document.getElementById('add-market-research').checked;
+      const mrQ1 = document.getElementById('mr-q1').value.trim();
+      const mrQ2 = document.getElementById('mr-q2').value.trim();
+      const mrQ3 = document.getElementById('mr-q3').value.trim();
+      if(!(title && description && category)) return alert('Please fill all required fields.');
+      const post = { id: Date.now(), type:'idea', title, description, videoUrl: videoUrl || null, category, likes:0, trends:0, createdAt: Date.now(), comments:[], userBadge:'Newcomer', poll: (addPoll && pollQ)? {question:pollQ, yes:0, no:0, both:0} : null, marketResearch: addMarketResearch ? { q1: mrQ1, q2: mrQ2, q3: mrQ3 } : null };
+      posts.unshift(post);
+      ['post-title','post-description','post-video-url','post-category','poll-question-text'].forEach(id=> document.getElementById(id).value='');
+      document.getElementById('add-poll').checked=false; togglePoll();
+      document.getElementById('add-market-research').checked=false; toggleMarketResearch();
+      toggleForm('');
+      updateCampaignIdeaDropdown(); saveDB(); renderPosts();
+      alert('Idea posted successfully!');
+    }
+    
+    // ---------- Mock Actions ----------
+    function pledgeCampaign(id){
+      const amt = prompt('Enter pledge amount (₹):', '1000');
+      const val = parseInt(amt,10); if(!val) return;
+      campaigns = campaigns.map(c=> c.id===id? {...c, raised:c.raised+val, backers:c.backers+1}:c);
+      saveDB(); renderCampaigns(); alert('Pledge submitted! (Mock)');
+    }
+    function bookExpert(name){ alert(`Booking requested with ${name}! (Mock feature)`); }
+    function contactVC(title){ alert(`Contacting VC for ${title}! (Mock feature)`); }
+    function connectCofounder(name){ alert(`Connection request sent to ${name}! (Mock feature)`); }
+
+    // ---------- Rendering ----------
+    function renderPosts(){
+      const list = document.getElementById('post-list'); list.innerHTML='';
+      const q = (document.getElementById('search').value||'').toLowerCase();
+      const sort = document.getElementById('sort').value;
+      let data = posts.filter(p=>{
+        if(!q) return true;
+        if(p.type==='idea') return (p.title+p.description+p.category).toLowerCase().includes(q);
+        return (p.caption||'').toLowerCase().includes(q);
+      });
+      if(sort==='likes') data.sort((a,b)=> (b.likes||0)-(a.likes||0));
+      else if(sort==='category') data.sort((a,b)=> (a.category||'zzz').localeCompare(b.category||'zzz'));
+      else data.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
+
+      data.forEach(post=>{
+        const card = document.createElement('div');
+        card.className = post.type==='idea' ? 'post-card' : 'photo-card';
+        const pollP = post.poll? percentages(post.poll) : null;
+        card.innerHTML = `
+          <h3>${post.title || post.caption}</h3>
+          ${post.type==='idea' ? `
+            <p>${post.description}</p>
+            ${post.videoUrl ? `<video src="${post.videoUrl}" controls playsinline muted></video>` : ''}
+            <p class="post-meta">Category: ${post.category} • Badge: ${post.userBadge}</p>
+          ` : `
+            <img src="${post.url}" alt="Motivational" style="width:100%; height:auto; border-radius:12px; margin:8px 0"/>
+            <p>${post.caption}</p>
+            <p class="post-meta">Badge: ${post.userBadge}</p>
+          `}
+          <div class="row">
+            <span class="post-meta">❤ ${post.likes}</span>
+            <button class="button btn-like" onclick="likePost(${post.id})">Like</button>
+            ${post.type==='idea' ? `
+              <button class="button btn-purple" onclick="contactVC('${post.title.replace(/'/g,"&#39;")}')">Contact VC</button>
+              <button class="button btn-orange" onclick="boostTrend(${post.id})">🚀 Boost Trend (${post.trends || 0})</button>
+            `: ''}
+          </div>
+          ${post.poll ? `
+            <div class="poll">
+              <div class="post-meta"><strong>Poll:</strong> ${post.poll.question}</div>
+              <div class="poll-row"><span>Yes: ${pollP.yes}% (${post.poll.yes})</span><button class="button btn-primary" onclick="votePoll(${post.id}, 'yes')">Vote Yes</button></div>
+              <div class="bar" style="width:${pollP.yes}%"></div>
+              <div class="poll-row"><span>No: ${pollP.no}% (${post.poll.no})</span><button class="button btn-secondary" onclick="votePoll(${post.id}, 'no')">Vote No</button></div>
+              <div class="bar" style="width:${pollP.no}%"></div>
+              <div class="poll-row"><span>Both: ${pollP.both}% (${post.poll.both})</span><button class="button btn-teal" onclick="votePoll(${post.id}, 'both')">Vote Both</button></div>
+              <div class="bar" style="width:${pollP.both}%"></div>
+            </div>` : ''}
+            ${post.marketResearch ? `
+            <div class="poll"> <!-- Reusing poll style for consistency -->
+                <div class="post-meta"><strong>Market Research Survey</strong></div>
+                <p><strong>1.</strong> ${post.marketResearch.q1}</p>
+                <p><strong>2.</strong> ${post.marketResearch.q2}</p>
+                <p><strong>3.</strong> ${post.marketResearch.q3}</p>
+                <div class="row">
+                    <button class="button btn-teal" onclick="alert('Viewing responses... (Mock)')">View Responses (Mock)</button>
+                </div>
+            </div>` : ''}
+          <div class="space"></div>
+          <div>
+            <h4 style="margin:6px 0">Comments</h4>
+            ${(post.comments||[]).map(c=> `<p class="post-meta"><strong>${c.user}</strong>: ${c.text} • ❤ ${c.likes} <button class='button btn-secondary' style='padding:4px 8px' onclick='likeComment(${post.id}, ${c.id})'>Like</button></p>`).join('')}
+            <div class="row">
+              <input id="comment-${post.id}" placeholder="Add a comment" />
+              <button class="button btn-secondary" onclick="submitComment(${post.id})">Comment</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function submitComment(id){
+      const inp = document.getElementById(`comment-${id}`); const text = inp.value.trim(); if(!text) return;
+      posts = posts.map(p=> p.id===id ? {...p, comments:[...(p.comments||[]), {id:(p.comments?.length||0)+1, text, likes:0, user:'Anonymous'}]} : p);
+      inp.value=''; saveDB(); renderPosts();
+    }
+
+    function renderCampaigns(){
+      const track = document.getElementById('campaign-track'); track.innerHTML='';
+      campaigns.forEach(c=>{
+        const progress = Math.min(100, Math.round((c.raised/c.goal)*100));
+        const card = document.createElement('div'); 
+        card.className='campaign-card carousel-item';
+        card.innerHTML = `
+          <h3>${c.title}</h3>
+          <p class="post-meta">Goal: ₹${c.goal.toLocaleString()} • Raised: ₹${c.raised.toLocaleString()} • Backers: ${c.backers}</p>
+          <div class="bar" style="width:${progress}%; height:10px; margin:8px 0"></div>
+          <div class="row">
+            <button class="button btn-teal" onclick="pledgeCampaign(${c.id})">Pledge</button>
+            <button class="button btn-purple" onclick="viewIdea(${c.ideaId})">View Linked Idea</button>
+          </div>
+        `;
+        track.appendChild(card);
+      });
+    }
+
+    function viewIdea(ideaId){
+      showView('main');
+      setTimeout(()=>{
+        const card = Array.from(document.querySelectorAll('.post-card, .photo-card')).find(c => c.innerHTML.includes(`likePost(${ideaId})`));
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.style.boxShadow = '0 0 30px rgba(56,189,248,.4)';
+          setTimeout(() => card.style.boxShadow = '', 2000);
+        }
+      }, 100);
+    }
+
+    function renderExperts(){
+      const track = document.getElementById('expert-track'); track.innerHTML='';
+      experts.forEach(e=>{
+        const div = document.createElement('div'); div.className='expert-card carousel-item';
+        div.innerHTML = `
+          <h3>${e.name}</h3>
+          <p class="post-meta">Expertise: ${e.expertise}</p>
+          <p>${e.bio}</p>
+          <p class="post-meta">Rate: ${e.rate}</p>
+          <button class="button ${e.available? 'btn-primary':'btn-disabled'}" ${e.available? `onclick="bookExpert('${e.name.replace(/'/g,"&#39;")}')"`:'disabled'}>${e.available? 'Book Now' : 'Unavailable'}</button>
+        `;
+        track.appendChild(div);
+      });
+    }
+
+    function renderCofounders(){
+      const track = document.getElementById('cofounder-track'); track.innerHTML='';
+      cofounders.forEach(c=>{
+        const div = document.createElement('div'); div.className='cofounder-card carousel-item';
+        div.innerHTML = `
+          <h3>${c.name}</h3>
+          <p>${c.experience}</p>
+          <p class="post-meta">Interests: ${c.interests}</p>
+          <button class="button btn-primary" onclick="connectCofounder('${c.name.replace(/'/g,"&#39;")}')">Connect</button>
+        `;
+        track.appendChild(div);
+      });
+    }
+
+    function renderWinners(){
+      const list = document.getElementById('winner-list'); list.innerHTML='';
+      winners.forEach(w=>{
+        const div = document.createElement('div'); div.className='winner-card';
+        div.innerHTML = `<h3>${w.name}</h3><p class="post-meta">${w.achievement}</p><p>${w.details}</p>`;
+        list.appendChild(div);
+      });
+    }
+
+    function updateCampaignIdeaDropdown(){
+      const dd = document.getElementById('campaign-idea'); dd.innerHTML = '<option value="">Select Idea</option>';
+      posts.filter(p=> p.type==='idea').forEach(p=>{ const opt = document.createElement('option'); opt.value=p.id; opt.textContent=p.title; dd.appendChild(opt); });
+    }
+
+    function scrollCarousel(id, dir){ const el = document.getElementById(id); el.scrollBy({left: dir*320, behavior:'smooth'}); }
+    
+    // ---------- Chat Functions ----------
+    function renderChatList() {
+        const listEl = document.getElementById('chat-list');
+        listEl.innerHTML = '';
+        chats.sort((a,b) => (b.messages.at(-1)?.timestamp || 0) - (a.messages.at(-1)?.timestamp || 0));
+        chats.forEach(c => {
+            const lastMsg = c.messages.at(-1);
+            const item = document.createElement('div');
+            item.className = `chat-list-item ${c.id === currentChatId ? 'active' : ''}`;
+            item.onclick = () => openChat(c.id);
+            item.innerHTML = `
+                <h4>${c.participant}</h4>
+                <p>${lastMsg ? (lastMsg.sender === 'me' ? 'You: ' : '') + lastMsg.text : 'No messages yet'}</p>
+            `;
+            listEl.appendChild(item);
+        });
+    }
+
+    function openChat(chatId) {
+        currentChatId = chatId;
+        document.getElementById('chat-placeholder').classList.add('hidden');
+        document.getElementById('message-list').classList.remove('hidden');
+        document.getElementById('message-input-area').classList.remove('hidden');
+        renderMessages(chatId);
+        renderChatList(); // To update active state
+    }
+
+    function renderMessages(chatId) {
+        const chat = chats.find(c => c.id === chatId);
+        if (!chat) return;
+        
+        const listEl = document.getElementById('message-list');
+        listEl.innerHTML = '';
+        chat.messages.forEach(msg => {
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${msg.sender === 'me' ? 'sent' : 'received'}`;
+            bubble.innerHTML = `<p>${msg.text}</p>`;
+            listEl.appendChild(bubble);
+        });
+        listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text || !currentChatId) return;
+
+        const chat = chats.find(c => c.id === currentChatId);
+        if (chat) {
+            chat.messages.push({ sender: 'me', text, timestamp: Date.now() });
+            input.value = '';
+            renderMessages(currentChatId);
+            saveDB();
+            
+            // Mock reply
+            setTimeout(() => {
+                chat.messages.push({ sender: chat.participant, text: 'Thanks for your message! I will get back to you shortly.', timestamp: Date.now()});
+                renderMessages(currentChatId);
+                saveDB();
+                renderChatList();
+            }, 1500);
+        }
+    }
+    
+    document.getElementById('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage() });
+
+    // ---------- Bazar & Cart Functions ----------
+    function renderBazar() {
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = '';
+        products.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='https://placehold.co/400x300/0f172a/e2e8f0?text=Image+Not+Found';"/>
+                <h3>${p.name}</h3>
+                <p>₹${p.price.toLocaleString()}</p>
+                <button class="button btn-primary" onclick="addToCart(${p.id})">Add to Cart</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function addToCart(productId) {
+        const product = products.find(p => p.id === productId);
+        if (!product) return;
+        const cartItem = cart.find(item => item.id === productId);
+        if (cartItem) {
+            cartItem.quantity++;
+        } else {
+            cart.push({ ...product, quantity: 1 });
+        }
+        updateCartIcon();
+        saveDB();
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        renderCart();
+        updateCartIcon();
+        saveDB();
+    }
+
+    function updateCartIcon() {
+        const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.getElementById('cart-count').textContent = count;
+    }
+
+    function toggleCartModal() {
+        document.getElementById('cart-modal').classList.toggle('hidden');
+        if (!document.getElementById('cart-modal').classList.contains('hidden')) {
+            renderCart();
+        }
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cart-items');
+        container.innerHTML = '';
+        let total = 0;
+
+        if (cart.length === 0) {
+            container.innerHTML = '<p>Your cart is empty.</p>';
+            document.getElementById('cart-total').textContent = '';
+            return;
+        }
+
+        cart.forEach(item => {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'cart-item';
+            itemEl.innerHTML = `
+                <img src="${item.image}" alt="${item.name}" onerror="this.onerror=null;this.src='https://placehold.co/60x60/0f172a/e2e8f0?text=N/A';"/>
+                <div class="cart-item-details">
+                    <h4>${item.name}</h4>
+                    <p class="post-meta">₹${item.price.toLocaleString()} x ${item.quantity}</p>
+                </div>
+                <button class="button btn-danger" onclick="removeFromCart(${item.id})">Remove</button>
+            `;
+            container.appendChild(itemEl);
+            total += item.price * item.quantity;
+        });
+
+        document.getElementById('cart-total').textContent = `Total: ₹${total.toLocaleString()}`;
+    }
+
+    function checkout() {
+        if(cart.length === 0) return alert("Your cart is empty!");
+        alert(`Checkout complete! Total amount: ₹${cart.reduce((sum, item) => sum + item.price * item.quantity, 0).toLocaleString()}. Thank you for your purchase! (Mock)`);
+        cart = [];
+        toggleCartModal();
+        updateCartIcon();
+        saveDB();
+    }
+    
+    // ---------- Watch Functions ----------
+    function renderWatchFeed() {
+        const feed = document.getElementById('video-feed');
+        feed.innerHTML = '';
+        videos.forEach(v => {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `
+                <video src="${v.url}" loop muted autoplay playsinline></video>
+                <div class="video-info">
+                    <h3>${v.caption}</h3>
+                    <p>by ${v.user}</p>
+                </div>
+                <div class="video-actions">
+                    <button onclick="likeVideo(${v.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                        <span>${v.likes}</span>
+                    </button>
+                    <button onclick="toggleCommentModal(${v.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <span>${v.comments.length}</span>
+                    </button>
+                    <button onclick="shareVideo(${v.id})">
+                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+                        <span>${v.shares}</span>
+                    </button>
+                </div>
+            `;
+            feed.appendChild(card);
+        });
+    }
+
+    function likeVideo(videoId) {
+        const video = videos.find(v => v.id === videoId);
+        if (video) { video.likes++; saveDB(); renderWatchFeed(); }
+    }
+
+    function shareVideo(videoId) {
+        const video = videos.find(v => v.id === videoId);
+        if (video) { video.shares++; saveDB(); renderWatchFeed(); alert('Link copied to clipboard! (Mock)');}
+    }
+
+    function toggleCommentModal(videoId = null) {
+        currentVideoCommentId = videoId;
+        const modal = document.getElementById('comment-modal');
+        modal.classList.toggle('hidden');
+        if (videoId && !modal.classList.contains('hidden')) {
+            renderVideoComments(videoId);
+        }
+    }
+
+    function renderVideoComments(videoId) {
+        const video = videos.find(v => v.id === videoId);
+        if (!video) return;
+        const content = document.getElementById('comment-modal-content');
+        content.innerHTML = '';
+        if (video.comments.length === 0) {
+            content.innerHTML = '<p>No comments yet. Be the first!</p>';
+        } else {
+            video.comments.forEach(c => {
+                const commentEl = document.createElement('div');
+                commentEl.className = 'comment';
+                commentEl.innerHTML = `<p>${c.text}</p><p class="post-meta">by ${c.user}</p>`;
+                content.appendChild(commentEl);
+            });
+        }
+        document.getElementById('comment-submit-btn').onclick = () => submitVideoComment(videoId);
+    }
+    
+    function submitVideoComment(videoId) {
+        const input = document.getElementById('comment-input');
+        const text = input.value.trim();
+        if(!text) return;
+        const video = videos.find(v => v.id === videoId);
+        if(video) {
+            video.comments.push({ user: 'Anonymous', text: text });
+            input.value = '';
+            saveDB();
+            renderVideoComments(videoId);
+            renderWatchFeed();
+        }
+    }
+
+    // ---------- Community Functions ----------
+    function renderCommunityList() {
+        const grid = document.getElementById('community-grid');
+        grid.innerHTML = '';
+        communities.forEach(c => {
+            const card = document.createElement('div');
+            card.className = 'community-card';
+            card.onclick = () => openCommunity(c.id);
+            card.innerHTML = `
+                <h3>${c.name}</h3>
+                <p>${c.description}</p>
+                <p class="post-meta">${c.members} members</p>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function openCommunity(communityId) {
+        currentCommunityId = communityId;
+        document.getElementById('community-list-view').classList.add('hidden');
+        document.getElementById('community-detail-view').classList.remove('hidden');
+        
+        const community = communities.find(c => c.id === communityId);
+        if (!community) return;
+
+        document.getElementById('community-name-header').textContent = community.name;
+        document.getElementById('community-description-header').textContent = community.description;
+        document.getElementById('community-members-header').textContent = `${community.members} members`;
+        
+        const joinBtn = document.getElementById('community-join-btn');
+        joinBtn.textContent = community.isJoined ? 'Leave' : 'Join';
+        joinBtn.onclick = () => toggleJoinCommunity(communityId);
+
+        showCommunityTab('feed');
+    }
+
+    function showCommunityList() {
+        currentCommunityId = null;
+        document.getElementById('community-list-view').classList.remove('hidden');
+        document.getElementById('community-detail-view').classList.add('hidden');
+        renderCommunityList();
+    }
+    
+    function toggleJoinCommunity(communityId) {
+        const community = communities.find(c => c.id === communityId);
+        if (!community) return;
+        
+        community.isJoined = !community.isJoined;
+        community.members += community.isJoined ? 1 : -1;
+        saveDB();
+        openCommunity(communityId); // re-render detail view
+    }
+
+    function toggleCreateCommunityModal() {
+        document.getElementById('create-community-modal').classList.toggle('hidden');
+    }
+
+    function createCommunity() {
+        const name = document.getElementById('new-community-name').value.trim();
+        const desc = document.getElementById('new-community-desc').value.trim();
+        if(!name || !desc) return alert('Please fill all fields');
+        
+        const newCommunity = {
+            id: Date.now(),
+            name,
+            description: desc,
+            members: 1,
+            isJoined: true,
+            posts: [],
+            messages: []
+        };
+        communities.unshift(newCommunity);
+        saveDB();
+        toggleCreateCommunityModal();
+        renderCommunityList();
+    }
+    
+    function showCommunityTab(tabName) {
+        document.querySelectorAll('#community-detail-view .tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`#community-detail-view .tab[onclick="showCommunityTab('${tabName}')"]`).classList.add('active');
+        
+        document.getElementById('community-feed-tab').classList.add('hidden');
+        document.getElementById('community-chat-tab').classList.add('hidden');
+        
+        if (tabName === 'feed') {
+            document.getElementById('community-feed-tab').classList.remove('hidden');
+            renderCommunityFeed(currentCommunityId);
+        } else if (tabName === 'chat') {
+            document.getElementById('community-chat-tab').classList.remove('hidden');
+            renderCommunityChat(currentCommunityId);
+        }
+    }
+    
+    function renderCommunityFeed(communityId) {
+        const community = communities.find(c => c.id === communityId);
+        const feedContent = document.getElementById('community-feed-content');
+        feedContent.innerHTML = '';
+        if (!community || community.posts.length === 0) {
+            feedContent.innerHTML = '<p class="post-meta">No videos posted yet. Be the first!</p>';
+            return;
+        }
+        community.posts.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.innerHTML = `<video src="${p.url}" controls></video><div class="video-info"><h3>${p.caption}</h3></div>`;
+            feedContent.appendChild(card);
+        });
+    }
+
+    function submitCommunityPost() {
+        const url = document.getElementById('community-post-url').value.trim();
+        const caption = document.getElementById('community-post-caption').value.trim();
+        if (!url || !caption) return alert('Please provide a video URL and caption.');
+        
+        const community = communities.find(c => c.id === currentCommunityId);
+        if (community) {
+            community.posts.unshift({ id: Date.now(), url, caption });
+            saveDB();
+            renderCommunityFeed(currentCommunityId);
+            document.getElementById('community-post-url').value = '';
+            document.getElementById('community-post-caption').value = '';
+        }
+    }
+    
+    function renderCommunityChat(communityId) {
+        const community = communities.find(c => c.id === communityId);
+        const messagesEl = document.getElementById('community-chat-messages');
+        messagesEl.innerHTML = '';
+        if (!community || community.messages.length === 0) {
+            messagesEl.innerHTML = '<p class="post-meta" style="text-align:center;">No messages yet. Start the conversation!</p>';
+            return;
+        }
+        community.messages.forEach(msg => {
+            const bubble = document.createElement('div');
+            bubble.className = `message-bubble ${msg.user === 'You' ? 'sent' : 'received'}`;
+            bubble.innerHTML = `<p>${msg.user !== 'You' ? `<strong>${msg.user}</strong><br>` : ''}${msg.text}</p>`;
+            messagesEl.appendChild(bubble);
+        });
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function sendCommunityMessage() {
+        const input = document.getElementById('community-chat-input');
+        const text = input.value.trim();
+        if(!text) return;
+        
+        const community = communities.find(c => c.id === currentCommunityId);
+        if(community) {
+            community.messages.push({ user: 'You', text });
+            input.value = '';
+            saveDB();
+            renderCommunityChat(currentCommunityId);
+        }
+    }
+    
+    document.getElementById('community-chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendCommunityMessage() });
+
+    // ---------- Trends Functions ----------
+    function boostTrend(postId) {
+        const post = posts.find(p => p.id === postId && p.type === 'idea');
+        if (post) {
+            post.trends = (post.trends || 0) + 1;
+            saveDB();
+            renderPosts(); // Re-render feed to show updated boost count
+        }
+    }
+
+    function showTrendTab(tabName) {
+        document.querySelectorAll('#trends-container .tab').forEach(t => t.classList.remove('active'));
+        document.querySelector(`#trends-container .tab[onclick="showTrendTab('${tabName}')"]`).classList.add('active');
+        
+        document.getElementById('trending-ideas-list').classList.add('hidden');
+        document.getElementById('trending-videos-list').classList.add('hidden');
+        
+        if (tabName === 'ideas') {
+            document.getElementById('trending-ideas-list').classList.remove('hidden');
+        } else if (tabName === 'videos') {
+            document.getElementById('trending-videos-list').classList.remove('hidden');
+        }
+    }
+
+    function renderTrendingIdeas() {
+        const listEl = document.getElementById('trending-ideas-list');
+        listEl.innerHTML = '';
+        
+        const trendingIdeas = posts
+            .filter(p => p.type === 'idea' && p.trends > 0)
+            .sort((a,b) => (b.trends || 0) - (a.trends || 0));
+
+        if (trendingIdeas.length === 0) {
+            listEl.innerHTML = '<p class="post-meta">No ideas are trending right now. Boost one from the feed!</p>';
+            return;
+        }
+            
+        trendingIdeas.forEach((idea, index) => {
+            const card = document.createElement('div');
+            card.className = 'trend-card';
+            card.innerHTML = `
+                <div class="row">
+                    <span class="trend-rank">#${index + 1}</span>
+                    <div class="trend-info">
+                        <h3>${idea.title}</h3>
+                        <p>${idea.description.substring(0, 100)}...</p>
+                        <p class="post-meta">🚀 ${idea.trends} Boosts</p>
+                    </div>
+                    <button class="button btn-secondary" onclick="viewIdea(${idea.id})">View Idea</button>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+
+    function renderTrendingVideos() {
+        const listEl = document.getElementById('trending-videos-list');
+        listEl.innerHTML = '';
+
+        const trendingVideos = videos.map(v => ({
+            ...v,
+            trendScore: v.likes + (v.comments.length * 5) // Comments are 5x more valuable
+        })).sort((a,b) => b.trendScore - a.trendScore);
+
+        if (trendingVideos.length === 0) {
+            listEl.innerHTML = '<p class="post-meta">No videos are trending right now.</p>';
+            return;
+        }
+        
+        trendingVideos.forEach((video, index) => {
+            const card = document.createElement('div');
+            card.className = 'trend-card';
+            card.innerHTML = `
+                 <div class="row">
+                    <span class="trend-rank">#${index + 1}</span>
+                    <div class="trend-info">
+                        <h3>${video.caption}</h3>
+                        <p class="post-meta">by ${video.user}</p>
+                        <p class="post-meta">🔥 ${video.likes} Likes • 💬 ${video.comments.length} Comments</p>
+                    </div>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+    
+    // ---------- Public Figures Functions ----------
+    function renderPublicFigures() {
+        const grid = document.getElementById('public-figure-grid');
+        grid.innerHTML = '';
+        publicFigures.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'expert-card public-figure-card'; // Re-using expert-card style
+            card.innerHTML = `
+                <img src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src='https://placehold.co/120x120/0f172a/e2e8f0?text=${p.name.charAt(0)}';"/>
+                <h3>${p.name}</h3>
+                <p class="post-meta">${p.title}</p>
+                <p><strong>${p.followers}</strong> Followers</p>
+                <button class="button btn-primary" onclick="alert('Following ${p.name}! (Mock)')">Follow</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // ---------- Create Modal Functions ----------
+    function toggleCreateModal() {
+        document.getElementById('create-modal').classList.toggle('hidden');
+    }
+    
+    function openCreateForm(formType) {
+        toggleCreateModal(); // Close the create options modal first
+        if (formType === 'idea') {
+            showView('main'); // Go to main view
+            // Delay opening the form to ensure the view has switched
+            setTimeout(() => {
+                const postForm = document.getElementById('post-form');
+                if (postForm) {
+                    postForm.classList.remove('hidden');
+                    postForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 100); 
+        } else if (formType === 'video') {
+            // Since there's no dedicated 'post video' form, guide the user.
+            showView('community'); 
+            alert("Navigate to a community to post a video!");
+        } else if (formType === 'community') {
+            showView('community');
+            // Delay opening the modal to ensure the view has switched
+            setTimeout(toggleCreateCommunityModal, 100);
+        }
+    }
+
+
+    // Theme toggle (simple light/dark)
+    document.getElementById('toggle-theme').addEventListener('click', ()=>{
+      const dark = document.body.dataset.theme !== 'light';
+      if(dark){ document.body.dataset.theme='light'; document.documentElement.style.setProperty('--bg','#f6f8fb'); document.documentElement.style.setProperty('--text','#0b1223'); }
+      else { document.body.dataset.theme='dark'; document.documentElement.style.setProperty('--bg','#0f172a'); document.documentElement.style.setProperty('--text','#e2e8f0'); }
+    });
+
+    // ---------- Boot ----------
+    loadDB();
+    showView('main');
+    renderPosts();
+    renderCampaigns();
+    renderExperts();
+    renderCofounders();
+    renderWinners();
+    updateCampaignIdeaDropdown();
+    updateCartIcon();
+  </script>
+</body>
+</html>
